@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261212-035615-E52D-MultiplicativityForPrimitiveFibonacciPartitionCounts",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Characterize the finite ordered sequences of $F$-primitive integers $k_1,\\ldots,k_r$, with $r\\ge 1$, for which\n$$\nm_F(k_1\\cdots k_r)=m_F(k_1)\\times\\cdots\\times m_F(k_r).\n$$\nThe product inside $m_F$ is ordinary integer multiplication. On the right the operation is multiplication of generating numbers in the displayed order. Repeated factors are allowed.\n\nGive a necessary and sufficient test. The Lean formulation fixes a concrete test defined by the divisor recurrence below and asks for a proof of its equivalence to the displayed equality for every such sequence.",
+          "title": "When minimal Fibonacci partition solutions multiply for primitive counts",
+          "value": "A criterion determines which ordered factorizations of a partition count yield its least solution. The order matters because multiplication of generating numbers is noncommutative."
+        },
+        "zh": {
+          "statement": "刻画所有满足下式的有限有序 $F$-本原整数列 $k_1,\\ldots,k_r$，其中 $r\\ge 1$。\n$$\nm_F(k_1\\cdots k_r)=m_F(k_1)\\times\\cdots\\times m_F(k_r).\n$$\n$m_F$ 的自变量使用通常的整数乘法，右侧按所写顺序进行生成数乘法。因子允许重复。\n\n给出充要判据。Lean 目标采用下述约数递推给出的具体判据，要求证明对所有这类数列，判据与所示等式等价。",
+          "title": "本原计数下斐波那契分拆最小解的乘法成立条件",
+          "value": "充要判据确定哪些有序因子分解能给出指定分拆计数的最小解。生成数乘法不交换，因此因子顺序会影响结果。"
+        }
+      },
+      "source": {
+        "authors": [
+          "F. V. Weinstein"
+        ],
+        "locator": "Section Eight, third question after Theorem Eight dot Four.",
+        "path": "README.md",
+        "prior_credit": "F. V. Weinstein posed the question and developed the continued fraction encoding and multiplication of generating numbers. His monotonicity lemma and decomposition theorem supply the basis for the divisor test used in this formulation.",
+        "revision": "cd9ba4e4aaa14aaf193bf4fdae439a0d3fe34732",
+        "sha256": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6"
+      },
+      "state": "preparing",
+      "target_digest": "daa55387e33d12613ce329a991b39643454bda8cee2b4c7c3ebfb02337cef39e"
+    }
+  }
 }
