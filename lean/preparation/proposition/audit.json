@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Index one is admitted and contributes the weight one. The empty subset can only sum to zero, outside the positive solutions.",
+      "clause": "fibonacci-partition-count",
+      "conclusion": "The powerset filter counts exactly the eligible partitions because each positive index is at most its weight and hence at most the required sum.",
+      "definitions": "For a positive index the Lean Fibonacci weight is the conventional Fibonacci number at its successor, giving the paper's weights one and two.",
+      "dependencies": "Sections One and Two define distinct Fibonacci partitions. The target uses the natural Fibonacci sequence and finite-set operations from Mathlib.",
+      "hypotheses": "The lower bound one excludes the duplicate index zero in the paper's Fibonacci notation, and all counted parts have positive weight.",
+      "nonvacuity": "Three has the partition consisting of the part three and the partition consisting of one and two, so its count is two.",
+      "quantifiers": "For each positive integer the count ranges over all finite sets of distinct positive indices with the prescribed sum.",
+      "scope_and_credit": "This definition follows Weinstein's Fibonacci indexing convention and counts all distinct-part partitions, including those whose indices are consecutive.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero cannot witness the least positive solution. On the target domain every count compared as an input denominator is at least two.",
+      "clause": "least-positive-solution",
+      "conclusion": "A value satisfying the predicate equals the unique least positive solution at that count, by antisymmetry.",
+      "definitions": "A least positive solution combines positivity, equality of the count, and a lower bound for all positive solutions.",
+      "dependencies": "Definition Eight dot One defines the least solution, and the introduction identifies it as the least generating number for counts above one.",
+      "hypotheses": "The comparison variable is required to be positive and to solve the same partition-count equation as the proposed value.",
+      "nonvacuity": "Weinstein's examples give count two with least solution three and count three with least solution eight.",
+      "quantifiers": "The least-solution predicate checks the proposed natural value against every positive natural value realizing the same count.",
+      "scope_and_credit": "This predicate implements Weinstein's leastness condition for both the single generating factors and the generating value of the whole word.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list and empty blocks are excluded, while repeated blocks, singleton lists and composite denominators remain admissible.",
+      "clause": "primitive-inputs",
+      "conclusion": "These block conditions give exactly Weinstein's primitive counts under the canonical one-letter encoding of their least solutions.",
+      "definitions": "A one-letter generating word has a simple Zeckendorf partition. The negative continued fraction denominator is the count at that word.",
+      "dependencies": "Definitions Two dot Three through Two dot Nine identify simple Zeckendorf partitions. Proposition Three dot Three and Definition Eight dot One relate their codes to counts and least solutions.",
+      "hypotheses": "Every block is nonempty with coefficients at least two and its generating value is the least positive solution for its denominator.",
+      "nonvacuity": "The original paper lists eighteen as a composite primitive count and its example for ninety-six uses the primitive count two twice.",
+      "quantifiers": "The universal quantifier covers every finite nonempty list and requires the block conditions at every occurrence in that list.",
+      "scope_and_credit": "The input encodes a prescribed primitive sequence, preserving the scope of question three regardless of whether the product itself is primitive.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero numerator ends the coefficient recurrence. On admissible fractions each new numerator is smaller than its predecessor, so fuel equal to the denominator suffices.",
+      "clause": "generating-word-encoding",
+      "conclusion": "The value fold reconstructs the Fibonacci indices in formula fourteen by summing weighted terms after each coefficient and shifting by one between blocks.",
+      "definitions": "The right fold computes consecutive determinants for the negative continued fraction, starting from denominator one and numerator zero for the empty tail.",
+      "dependencies": "Lemma Three dot Two and formulas ten and eleven give the reduced fraction and ceiling algorithm. Lemma Three dot Four and Lemma Three dot Seven supply the value and generating correspondence.",
+      "hypotheses": "The coefficient bound of two ensures positivity of the determinants and yields index gaps within a block of at least two.",
+      "nonvacuity": "The single coefficient two gives denominator two and the Fibonacci part of index three, which is the paper's least solution at count two.",
+      "quantifiers": "Each letter is a reduced fraction strictly between zero and one and each generating number uses a finite nonempty ordered list of letters.",
+      "scope_and_credit": "Weinstein supplies the canonical encoding and defines multiplication by ordered concatenation. The Lean arithmetic implements those conventions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The prefix at one is the empty word. At every divisor above one the fraction with numerator one and denominator that divisor gives a candidate.",
+      "clause": "divisor-recurrence",
+      "conclusion": "The option records an actual word if a candidate is found. The equality later compares generating values, and retaining the earlier word on a tie preserves the selected value.",
+      "definitions": "The table starts with the empty word for one and minimizes the generating value among the extensions of earlier words by the last fraction.",
+      "dependencies": "Proposition Three dot Three identifies denominator products with counts. Lemma Eight dot Three gives strict monotonicity when the last generating factor is fixed, which justifies retaining only a least prefix.",
+      "hypotheses": "The division is exact on the selected denominators and the prefix index is strictly less than the current divisor, so the required entry is earlier in the fold.",
+      "nonvacuity": "At the total two the only admissible final fraction is one half, and it extends the empty prefix to the canonical one-letter word.",
+      "quantifiers": "For each relevant divisor the fold considers every divisor denominator at least two and every positive coprime numerator below that denominator.",
+      "scope_and_credit": "The recurrence is the concrete criterion selected for this target. Weinstein's encoding and monotonicity provide its mathematical basis.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The case of one factor is included. Multiple factors may repeat and may give different generating products after reordering.",
+      "clause": "ordered-equality",
+      "conclusion": "The least-solution predicate for the total and the full word value expresses exactly the equality of the source question.",
+      "definitions": "The list product multiplies the denominators as natural numbers. The value of the full list is the generating product in list order.",
+      "dependencies": "The product interpretation is fixed in Section Three after Lemma Three dot Seven. Definition Eight dot One and Theorem Eight dot Four identify the individual least solutions.",
+      "hypotheses": "The least positive solutions of the individual counts are fixed by primitive blocks. The total is determined by these counts and may be composite.",
+      "nonvacuity": "The paper gives the ordered factors two followed by three as an equality case and computes forty-two for the reverse order at the same total six.",
+      "quantifiers": "The question ranges over every nonempty finite sequence of primitive counts in the displayed order.",
+      "scope_and_credit": "This is Weinstein's third question in Section Eight, with the generating product kept in the original order and integer multiplication confined to its argument on the left.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A missing table entry cannot satisfy the comparison to a present value. The initial empty word remains internal to the computation.",
+      "clause": "criterion-equivalence",
+      "conclusion": "Lean's biconditional requires the test to accept every equality case and to imply the source equality whenever it accepts.",
+      "definitions": "The left side is leastness at the total and the right side is agreement with the value of the word selected by the divisor recurrence.",
+      "dependencies": "The proof obligation relies on matching the continued fraction representation, its count and value, and the strict monotonicity with the right factor fixed used by the recurrence.",
+      "hypotheses": "The assumptions only constrain the separate primitive factors and their ordered list. The equivalence must account for both agreement and failure of agreement.",
+      "nonvacuity": "The published total six example supplies an equality case and its reversal has the same denominator product with a different value.",
+      "quantifiers": "Both implications are required for every word satisfying the same nonempty and primitive-block hypotheses.",
+      "scope_and_credit": "The author posed the underlying classification question. The displayed recurrence and the biconditional specify the answer format chosen by the Lean presentation.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c3c1453bcf1f98dfb7b36c2c275e32a30fb561e98308a77ac8334e4ecc73c438",
+  "repository": "lean4human/L4H-20261212-035615-E52D-MultiplicativityForPrimitiveFibonacciPartitionCounts",
+  "reviewer_operation": "site-review-O2BO5BFohMWwsEWuEQIJWzEY_muyW_dHt3ta7ypHhqk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The seven clauses cover the entire question and its frozen answer format. The first four bind the distinct Fibonacci partition count, the least positive solutions, the primitive inputs, and the ordered generating interpretation to their definitions. The fifth anchors the divisor recurrence and its candidate search. The final two preserve the requested equality and both implications of the test for every admissible sequence. Weinstein's third question supplies the scope. The recurrence is the specific criterion whose equivalence the target requires.",
+  "source_digest": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6",
+  "target_id": "proposition"
+}
