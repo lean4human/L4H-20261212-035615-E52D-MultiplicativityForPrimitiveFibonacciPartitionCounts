@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $f_1=1$, $f_2=2$ and $f_{i+2}=f_{i+1}+f_i$ for $i\\ge 1$. For a positive integer $n$, let $F(n)$ count the partitions of $n$ into distinct terms of this sequence.",
+      "id": "fibonacci-partition-count",
+      "lean_fragment": "let fibWeight (i : ℕ) : ℕ := Nat.fib (i + 1)\n  let partitionCount (n : ℕ) : ℕ :=\n    ((Finset.Icc 1 n).powerset.filter (fun indices => indices.sum fibWeight = n)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $m_F(k)$ be the least positive $n$ with $F(n)=k$.",
+      "id": "least-positive-solution",
+      "lean_fragment": "let isLeastSolution (k n : ℕ) : Prop :=\n    0 < n ∧ partitionCount n = k ∧\n      ∀ m : ℕ, 0 < m → partitionCount m = k → n ≤ m",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An integer $k>1$ is $F$-primitive if the indices in the Zeckendorf partition of $m_F(k)$ all have the same parity. The Zeckendorf partition uses distinct Fibonacci terms whose indices are pairwise nonconsecutive.",
+      "id": "primitive-inputs",
+      "lean_fragment": "∀ word : List (List ℕ), word ≠ [] →\n    (∀ block ∈ word, block ≠ [] ∧ (∀ a ∈ block, 2 ≤ a) ∧\n      isLeastSolution (blockDenominator block) (wordValue [block])) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A generating number is encoded by an ordered word of reduced fractions in $(0,1)$. Each fraction $p/q$ corresponds to its finite negative continued fraction block, with every coefficient at least two. The coefficients are obtained by taking $a=\\lceil q/p\\rceil$ and replacing $(p,q)$ by $(ap-q,p)$ until the numerator vanishes. Write $V(W)$ for the generating number represented by a nonempty word $W$. To compute it, start the offset at zero. For each coefficient $a$ of a block, increase the offset by $2(a-1)$ and add the Fibonacci term with index one more than the new offset. Increase the offset by one between blocks. Multiplication of generating numbers concatenates their words. For an $F$-primitive $k_i$, the word of $m_F(k_i)$ has one letter of denominator $k_i$.",
+      "id": "generating-word-encoding",
+      "lean_fragment": "let blockDenominator (block : List ℕ) : ℕ :=\n    (block.foldr\n      (fun a (tail : ℕ × ℕ) => (a * tail.1 - tail.2, tail.1)) (1, 0)).1\n  let wordValue (word : List (List ℕ)) : ℕ :=\n    (word.foldl (fun (state : ℕ × ℕ) block =>\n      let blockResult := block.foldl (fun (acc : ℕ × ℕ) a =>\n        let offset := acc.1 + 2 * (a - 1)\n        (offset, acc.2 + fibWeight (offset + 1))) state\n      (blockResult.1 + 1, blockResult.2)) (0, 0)).2\n  let coefficients : ℕ → ℕ → ℕ → List ℕ :=\n    Nat.rec (motive := fun _ => ℕ → ℕ → List ℕ) (fun _ _ => []) (fun _ smaller numerator denominator =>\n      if numerator = 0 then [] else\n        let a := (denominator + numerator - 1) / numerator\n        a :: smaller (a * numerator - denominator) numerator)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the divisor test let $K=k_1\\cdots k_r$. Set $W_1$ to the empty word. For each divisor $d>1$ of $K$ in increasing order, choose $W_d$ to minimize $V$ among the words obtained by appending one fraction $p/q$ to $W_{d/q}$, where $q\\mid d$, $q\\ge 2$, $1\\le p<q$ and $\\gcd(p,q)=1$. The test compares the value of the input word, obtained by concatenating the words of the $m_F(k_i)$, with $V(W_K)$. It accepts exactly when the values agree.",
+      "id": "divisor-recurrence",
+      "lean_fragment": "let prefer (candidate : List (List ℕ)) (current : Option (List (List ℕ))) :\n      Option (List (List ℕ)) :=\n    match current with\n    | none => some candidate\n    | some other => if wordValue candidate < wordValue other then some candidate else current\n  let leastWord (total : ℕ) : Option (List (List ℕ)) :=\n    let table := (List.range (total + 1)).foldl\n      (fun (earlier : ℕ → Option (List (List ℕ))) d =>\n        let bestAt :=\n          if d = 1 then some []\n          else if d < 2 ∨ total % d ≠ 0 then none\n          else\n            (List.range (d + 1)).foldl (fun best q =>\n              if 2 ≤ q ∧ d % q = 0 then\n                match earlier (d / q) with\n                | none => best\n                | some leftWord =>\n                  (List.range q).foldl (fun current p =>\n                    if 0 < p ∧ Nat.gcd p q = 1 then\n                      prefer (leftWord ++ [coefficients q p q]) current\n                    else current) best\n              else best) none\n        fun i => if i = d then bestAt else earlier i)\n      (fun _ => none)\n    table total",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Characterize the finite ordered sequences of $F$-primitive integers $k_1,\\ldots,k_r$, with $r\\ge 1$, for which\n$$\nm_F(k_1\\cdots k_r)=m_F(k_1)\\times\\cdots\\times m_F(k_r).\n$$\nThe product inside $m_F$ is ordinary integer multiplication. On the right the operation is multiplication of generating numbers in the displayed order. Repeated factors are allowed.",
+      "id": "ordered-equality",
+      "lean_fragment": "∀ word : List (List ℕ), word ≠ [] →\n    (∀ block ∈ word, block ≠ [] ∧ (∀ a ∈ block, 2 ≤ a) ∧\n      isLeastSolution (blockDenominator block) (wordValue [block])) →\n    let total := (word.map blockDenominator).prod\n    isLeastSolution total (wordValue word) ↔",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Give a necessary and sufficient test. The Lean formulation fixes a concrete test defined by the divisor recurrence below and asks for a proof of its equivalence to the displayed equality for every such sequence.",
+      "id": "criterion-equivalence",
+      "lean_fragment": "let total := (word.map blockDenominator).prod\n    isLeastSolution total (wordValue word) ↔\n      (leastWord total).map wordValue = some (wordValue word)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-cd9ba4e4aaa14aaf193bf4fdae439a0d3fe34732",
+  "reading": {
+    "en": {
+      "contribution": "The formulation fixes a divisor recurrence on ordered words of reduced fractions. The obligation is to prove that the recurrence accepts exactly the sequences for which the ordered product of the generating numbers equals the least solution.",
+      "credit": "F. V. Weinstein posed the third question in Section Eight and supplied the continued fraction encoding, the multiplication of generating numbers, and its strict monotonicity with the right factor fixed. The divisor recurrence is the test selected for this formalization.",
+      "motivation": "The least number with a given Fibonacci partition count has an ordered decomposition into least solutions for primitive counts. The question asks which prescribed ordered factorizations produce that least solution.",
+      "statement": "Characterize the finite ordered sequences of $F$-primitive integers $k_1,\\ldots,k_r$, with $r\\ge 1$, for which\n$$\nm_F(k_1\\cdots k_r)=m_F(k_1)\\times\\cdots\\times m_F(k_r).\n$$\nThe product inside $m_F$ is ordinary integer multiplication. On the right the operation is multiplication of generating numbers in the displayed order. Repeated factors are allowed.\n\nGive a necessary and sufficient test. The Lean formulation fixes a concrete test defined by the divisor recurrence below and asks for a proof of its equivalence to the displayed equality for every such sequence.",
+      "title": "When minimal Fibonacci partition solutions multiply for primitive counts"
+    },
+    "zh": {
+      "contribution": "本形式化对既约分数的有序字使用约数递推。证明义务是验证判据恰好接受那些生成数按指定次序相乘后等于最小解的数列。",
+      "credit": "F. V. Weinstein 在第八节提出第三问，并给出连分数编码、生成数乘法以及固定右因子时的严格单调性。约数递推是本形式化选定的判据。",
+      "motivation": "具有指定斐波那契分拆计数的最小正整数可以按顺序分解为本原计数的最小解。原题问哪些给定的有序因子分解能够得到这个最小解。",
+      "statement": "刻画所有满足下式的有限有序 $F$-本原整数列 $k_1,\\ldots,k_r$，其中 $r\\ge 1$。\n$$\nm_F(k_1\\cdots k_r)=m_F(k_1)\\times\\cdots\\times m_F(k_r).\n$$\n$m_F$ 的自变量使用通常的整数乘法，右侧按所写顺序进行生成数乘法。因子允许重复。\n\n给出充要判据。Lean 目标采用下述约数递推给出的具体判据，要求证明对所有这类数列，判据与所示等式等价。",
+      "title": "本原计数下斐波那契分拆最小解的乘法成立条件"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-035615-E52D-MultiplicativityForPrimitiveFibonacciPartitionCounts",
+  "review_scope": {
+    "boundary_cases": "A singleton input is included. The empty word is used internally at divisor one. Every input block has denominator at least two, so the displayed equivalence is only required for a total above one.",
+    "correspondence": {
+      "conclusion": "The ordered word is a least positive solution at the product of its denominators if and only if its value agrees with the value found by the divisor recurrence.",
+      "correspondence": "The negative continued fraction denominator gives each count. Multiplication of counts gives the total, and concatenation gives the order-sensitive generating number used for comparison.",
+      "definitions": "Positive-index Fibonacci weights count distinct-part partitions. The least positive solution realizes its designated count. One-letter canonical generating words encode the least solutions for primitive counts.",
+      "hypotheses": "The word is a finite nonempty list. Every block is nonempty with coefficients at least two and represents a least positive solution at its own denominator.",
+      "reviewer": "site-review-O2BO5BFohMWwsEWuEQIJWzEY_muyW_dHt3ta7ypHhqk",
+      "scope": "All finite nonempty ordered sequences of primitive counts are covered, including composite and repeated factors. The recurrence is the presentation's concrete answer format for the third question after Theorem Eight dot Four.",
+      "source_statement": "Weinstein asks when the least solution for the integer product of a prescribed sequence of primitive counts equals the generating-number product of their individual least solutions in the given order."
+    },
+    "dependencies": "The codings and the generating-number count follow the results in Section Three. The relevant monotonicity is strict in the left generating factor with the right factor fixed. Lean imports Mathlib and defines the test inside the proposition.",
+    "domains": "The weights, counts and positive solutions use natural numbers. The finite words use reduced fractions strictly between zero and one, represented in Lean by their negative continued fraction coefficients.",
+    "nonvacuity": "The author gives two and three as primitive counts with least solutions three and eight. Their ordered generating product gives thirty-seven in the stated order and forty-two in the opposite order.",
+    "preparer": "site-publication-cd9ba4e4aaa14aaf193bf4fdae439a0d3fe34732",
+    "reviewer": "site-review-O2BO5BFohMWwsEWuEQIJWzEY_muyW_dHt3ta7ypHhqk",
+    "source_sha256": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6",
+    "target_digest": "daa55387e33d12613ce329a991b39643454bda8cee2b4c7c3ebfb02337cef39e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "F. V. Weinstein"
+    ],
+    "locator": "Section Eight, third question after Theorem Eight dot Four.",
+    "path": "README.md",
+    "prior_credit": "F. V. Weinstein posed the question and developed the continued fraction encoding and multiplication of generating numbers. His monotonicity lemma and decomposition theorem supply the basis for the divisor test used in this formulation.",
+    "revision": "cd9ba4e4aaa14aaf193bf4fdae439a0d3fe34732",
+    "sha256": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6"
+  },
+  "source_digest": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6",
+  "sources": {
+    "README.md": {
+      "sha256": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let fibWeight (i : ℕ) : ℕ := Nat.fib (i + 1)\n  let partitionCount (n : ℕ) : ℕ :=\n    ((Finset.Icc 1 n).powerset.filter (fun indices => indices.sum fibWeight = n)).card\n  let isLeastSolution (k n : ℕ) : Prop :=\n    0 < n ∧ partitionCount n = k ∧\n      ∀ m : ℕ, 0 < m → partitionCount m = k → n ≤ m\n  let blockDenominator (block : List ℕ) : ℕ :=\n    (block.foldr\n      (fun a (tail : ℕ × ℕ) => (a * tail.1 - tail.2, tail.1)) (1, 0)).1\n  let wordValue (word : List (List ℕ)) : ℕ :=\n    (word.foldl (fun (state : ℕ × ℕ) block =>\n      let blockResult := block.foldl (fun (acc : ℕ × ℕ) a =>\n        let offset := acc.1 + 2 * (a - 1)\n        (offset, acc.2 + fibWeight (offset + 1))) state\n      (blockResult.1 + 1, blockResult.2)) (0, 0)).2\n  let coefficients : ℕ → ℕ → ℕ → List ℕ :=\n    Nat.rec (motive := fun _ => ℕ → ℕ → List ℕ) (fun _ _ => []) (fun _ smaller numerator denominator =>\n      if numerator = 0 then [] else\n        let a := (denominator + numerator - 1) / numerator\n        a :: smaller (a * numerator - denominator) numerator)\n  let prefer (candidate : List (List ℕ)) (current : Option (List (List ℕ))) :\n      Option (List (List ℕ)) :=\n    match current with\n    | none => some candidate\n    | some other => if wordValue candidate < wordValue other then some candidate else current\n  let leastWord (total : ℕ) : Option (List (List ℕ)) :=\n    let table := (List.range (total + 1)).foldl\n      (fun (earlier : ℕ → Option (List (List ℕ))) d =>\n        let bestAt :=\n          if d = 1 then some []\n          else if d < 2 ∨ total % d ≠ 0 then none\n          else\n            (List.range (d + 1)).foldl (fun best q =>\n              if 2 ≤ q ∧ d % q = 0 then\n                match earlier (d / q) with\n                | none => best\n                | some leftWord =>\n                  (List.range q).foldl (fun current p =>\n                    if 0 < p ∧ Nat.gcd p q = 1 then\n                      prefer (leftWord ++ [coefficients q p q]) current\n                    else current) best\n              else best) none\n        fun i => if i = d then bestAt else earlier i)\n      (fun _ => none)\n    table total\n  ∀ word : List (List ℕ), word ≠ [] →\n    (∀ block ∈ word, block ≠ [] ∧ (∀ a ∈ block, 2 ≤ a) ∧\n      isLeastSolution (blockDenominator block) (wordValue [block])) →\n    let total := (word.map blockDenominator).prod\n    isLeastSolution total (wordValue word) ↔\n      (leastWord total).map wordValue = some (wordValue word)\n",
+    "state": "preparing",
+    "target_digest": "daa55387e33d12613ce329a991b39643454bda8cee2b4c7c3ebfb02337cef39e"
+  },
+  "target_id": "proposition"
+}
