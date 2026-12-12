@@ -24,6 +24,30 @@
           "value": "充要判据确定哪些有序因子分解能给出指定分拆计数的最小解。生成数乘法不交换，因此因子顺序会影响结果。"
         }
       },
+      "review": {
+        "boundary_cases": "A singleton input is included. The empty word is used internally at divisor one. Every input block has denominator at least two, so the displayed equivalence is only required for a total above one.",
+        "correspondence": {
+          "conclusion": "The ordered word is a least positive solution at the product of its denominators if and only if its value agrees with the value found by the divisor recurrence.",
+          "correspondence": "The negative continued fraction denominator gives each count. Multiplication of counts gives the total, and concatenation gives the order-sensitive generating number used for comparison.",
+          "definitions": "Positive-index Fibonacci weights count distinct-part partitions. The least positive solution realizes its designated count. One-letter canonical generating words encode the least solutions for primitive counts.",
+          "hypotheses": "The word is a finite nonempty list. Every block is nonempty with coefficients at least two and represents a least positive solution at its own denominator.",
+          "reviewer": "site-review-O2BO5BFohMWwsEWuEQIJWzEY_muyW_dHt3ta7ypHhqk",
+          "scope": "All finite nonempty ordered sequences of primitive counts are covered, including composite and repeated factors. The recurrence is the presentation's concrete answer format for the third question after Theorem Eight dot Four.",
+          "source_statement": "Weinstein asks when the least solution for the integer product of a prescribed sequence of primitive counts equals the generating-number product of their individual least solutions in the given order."
+        },
+        "dependencies": "The codings and the generating-number count follow the results in Section Three. The relevant monotonicity is strict in the left generating factor with the right factor fixed. Lean imports Mathlib and defines the test inside the proposition.",
+        "domains": "The weights, counts and positive solutions use natural numbers. The finite words use reduced fractions strictly between zero and one, represented in Lean by their negative continued fraction coefficients.",
+        "evidence": {
+          "audit_sha256": "52a7787222616bba952498368581ce7ee31f64f425c855c9765a79a15f77c171",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c3c1453bcf1f98dfb7b36c2c275e32a30fb561e98308a77ac8334e4ecc73c438"
+        },
+        "nonvacuity": "The author gives two and three as primitive counts with least solutions three and eight. Their ordered generating product gives thirty-seven in the stated order and forty-two in the opposite order.",
+        "preparer": "site-publication-cd9ba4e4aaa14aaf193bf4fdae439a0d3fe34732",
+        "reviewer": "site-review-O2BO5BFohMWwsEWuEQIJWzEY_muyW_dHt3ta7ypHhqk",
+        "source_sha256": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6",
+        "target_digest": "daa55387e33d12613ce329a991b39643454bda8cee2b4c7c3ebfb02337cef39e"
+      },
       "source": {
         "authors": [
           "F. V. Weinstein"
@@ -34,7 +58,7 @@
         "revision": "cd9ba4e4aaa14aaf193bf4fdae439a0d3fe34732",
         "sha256": "8780e7c4a82961630d4ce89e7b1a04bd121c256e20baee6d15ccf7e663be80d6"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "daa55387e33d12613ce329a991b39643454bda8cee2b4c7c3ebfb02337cef39e"
     }
   }
